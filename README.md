@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stockwise
 
-## Getting Started
+Panel SaaS multiempresa para inventario, entradas, salidas, registro de mermas y alertas de reposición. Está construido con Next.js, React, TypeScript, Tailwind CSS, Firebase Authentication y Cloud Firestore; puede desplegarse en Vercel.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 20 o superior
+- npm
+- Proyecto de Firebase con **Authentication (correo y contraseña)** y **Cloud Firestore** habilitados
+
+## Iniciar en modo demo
+
+```bash
+npm install
+npm run dev
+```
+
+Abre [http://localhost:3000](http://localhost:3000). Si no se configuran las variables de Firebase, se carga un espacio de demostración con productos de ejemplo. El inventario demo se guarda en el navegador y el selector superior permite probar los permisos visuales de administrador y operador. Este modo no es autenticación real.
+
+## Conectar Firebase
+
+1. Registra una aplicación web en Firebase y habilita inicio de sesión con correo y contraseña.
+2. Copia `.env.example` como `.env.local` y completa los valores de configuración web del proyecto.
+3. Publica las reglas incluidas en `firestore.rules` en Firebase Console o con Firebase CLI.
+4. Reinicia el servidor de desarrollo.
+5. Crea la primera cuenta desde la pantalla de registro. Esa cuenta crea la empresa y obtiene el rol `admin`.
+
+Las cuentas se guardan en `users/{uid}`. El catálogo y los movimientos viven en `organizations/{orgId}/products/{productId}` y `organizations/{orgId}/movements/{movementId}`. Las reglas aíslan cada empresa: los administradores gestionan el catálogo y los operadores pueden registrar movimientos de stock. Para dar de alta un operador, crea su usuario en Firebase Authentication y un perfil `users/{uid}` con el `orgId` de la empresa y `role: "operator"`; hazlo solo desde un proceso administrativo confiable, nunca desde el navegador de un usuario.
+
+Los cambios de inventario se sincronizan con listeners de Firestore. Cuando un producto cruza el nivel mínimo, la aplicación agrega una alerta en la sesión activa y envía una notificación del navegador si el usuario concedió permiso. Las notificaciones del navegador requieren que la aplicación esté abierta; para notificaciones push cuando está cerrada, agrega Firebase Cloud Messaging y un proceso backend confiable.
+
+## Comandos
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Despliegue en Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Importa el proyecto en Vercel, configura las mismas variables `NEXT_PUBLIC_FIREBASE_*` del entorno de producción y despliega. Configura también las URL autorizadas en Firebase Authentication para el dominio publicado.

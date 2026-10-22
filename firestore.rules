@@ -1,0 +1,91 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function belongsTo(orgId) {
+      return signedIn() && profile().orgId == orgId;
+    }
+
+    function isAdmin(orgId) {
+      return belongsTo(orgId) && profile().role == "admin";
+    }
+
+    function isMember(orgId) {
+      return belongsTo(orgId) && profile().role in ["admin", "operator"];
+    }
+
+    function validOperatorMovement(orgId, productId, movementId) {
+      let productPath = /databases/$(database)/documents/organizations/$(orgId)/products/$(productId);
+      let movementPath = /databases/$(database)/documents/organizations/$(orgId)/movements/$(movementId);
+      let previousProduct = get(productPath).data;
+      let updatedProduct = getAfter(productPath).data;
+      let movement = getAfter(movementPath).data;
+
+      return exists(productPath)
+        && existsAfter(movementPath)
+        && updatedProduct.lastMovementId == movementId
+        && movement.productId == productId
+        && movement.actorUid == request.auth.uid
+        && movement.quantity is int
+        && movement.quantity > 0
+        && ((movement.type == "entrada"
+            && updatedProduct.stock == previousProduct.stock + movement.quantity)
+          || (movement.type in ["salida", "merma"]
+            && previousProduct.stock == updatedProduct.stock + movement.quantity));
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == "admin"
+        && getAfter(/databases/$(database)/documents/organizations/$(request.resource.data.orgId)).data.ownerUid == userId;
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName"]);
+      allow delete: if false;
+    }
+
+    match /organizations/{orgId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.orgId == orgId;
+      allow read: if belongsTo(orgId);
+      allow update, delete: if isAdmin(orgId);
+
+      match /products/{productId} {
+        allow read: if isMember(orgId);
+        allow create, delete: if isAdmin(orgId);
+        allow update: if isAdmin(orgId)
+          || (belongsTo(orgId)
+            && profile().role == "operator"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["stock", "updatedAt", "lastMovementId"])
+            && request.resource.data.stock is int
+            && request.resource.data.stock >= 0
+            && request.resource.data.lastMovementId is string
+            && request.resource.data.stock != resource.data.stock
+            && validOperatorMovement(orgId, productId, request.resource.data.lastMovementId));
+      }
+
+      match /movements/{movementId} {
+        allow read: if isMember(orgId);
+        allow create: if isMember(orgId)
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity > 0
+          && request.resource.data.type in ["entrada", "salida", "merma"]
+          && (profile().role == "admin"
+            || validOperatorMovement(orgId, request.resource.data.productId, movementId));
+        allow update, delete: if false;
+      }
+    }
+  }
+}
