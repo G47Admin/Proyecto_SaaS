@@ -1,6 +1,6 @@
 # Stockwise
 
-Panel SaaS multiempresa para inventario, entradas, salidas, registro de mermas y alertas de reposición. Está construido con Next.js, React, TypeScript, Tailwind CSS, Firebase Authentication y Cloud Firestore; puede desplegarse en Vercel.
+Panel SaaS multiempresa para minimercados, almacenes y pequeñas tiendas: inventario, entradas, salidas, registro de mermas y alertas de reposición. Está construido con Next.js, React, TypeScript, Tailwind CSS, Firebase Authentication y Cloud Firestore; puede desplegarse en Vercel.
 
 ## Requisitos
 

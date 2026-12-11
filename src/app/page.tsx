@@ -96,21 +96,21 @@ type ModalState =
   | { kind: "movement"; product: Product }
   | null;
 
-const STORAGE_KEY = "stockwise-demo-v1";
+const STORAGE_KEY = "stockwise-pyme-demo-v1";
 const seedProducts: Product[] = [
-  { id: "p1", name: "Guantes de nitrilo · M", sku: "INS-2048", category: "Insumos", supplier: "MedSupply Co.", stock: 148, minStock: 40, price: 12.5 },
-  { id: "p2", name: "Aceite sintético 5W-30", sku: "LUB-1023", category: "Lubricantes", supplier: "AutoPartes Norte", stock: 8, minStock: 15, price: 24.9 },
-  { id: "p3", name: "Jeringa estéril 10 ml", sku: "MED-3105", category: "Insumos", supplier: "MedSupply Co.", stock: 12, minStock: 30, price: 0.85 },
-  { id: "p4", name: "Filtro de aire universal", sku: "REP-0088", category: "Repuestos", supplier: "Taller Central", stock: 34, minStock: 10, price: 18.75 },
-  { id: "p5", name: "Alcohol isopropílico 1 L", sku: "QUI-4412", category: "Químicos", supplier: "Lab & Care", stock: 6, minStock: 12, price: 9.4 },
-  { id: "p6", name: "Mascarilla quirúrgica x50", sku: "INS-2091", category: "Insumos", supplier: "MedSupply Co.", stock: 86, minStock: 25, price: 7.2 },
-  { id: "p7", name: "Pastillas de freno delanteras", sku: "REP-0162", category: "Repuestos", supplier: "AutoPartes Norte", stock: 3, minStock: 8, price: 42 },
+  { id: "p1", name: "Arroz largo fino · 1 kg", sku: "ALI-1001", category: "Alimentos", supplier: "Distribuidora Central", stock: 148, minStock: 40, price: 1250 },
+  { id: "p2", name: "Aceite de girasol · 1 L", sku: "ALI-1023", category: "Alimentos", supplier: "Mayorista Norte", stock: 8, minStock: 15, price: 2100 },
+  { id: "p3", name: "Gaseosa cola · 1.5 L", sku: "BEB-3105", category: "Bebidas", supplier: "Bebidas del Valle", stock: 12, minStock: 30, price: 1800 },
+  { id: "p4", name: "Yerba mate · 500 g", sku: "ALI-0088", category: "Alimentos", supplier: "Distribuidora Central", stock: 34, minStock: 10, price: 1450 },
+  { id: "p5", name: "Detergente concentrado · 750 ml", sku: "LIM-4412", category: "Limpieza", supplier: "Higiene Total", stock: 6, minStock: 12, price: 950 },
+  { id: "p6", name: "Leche entera · 1 L", sku: "ALI-2091", category: "Alimentos", supplier: "Lácteos Regionales", stock: 86, minStock: 25, price: 1100 },
+  { id: "p7", name: "Papel higiénico · 4 rollos", sku: "HIG-0162", category: "Higiene", supplier: "Higiene Total", stock: 3, minStock: 8, price: 2400 },
 ];
 const seedMovements: Movement[] = [
-  { id: "m1", productId: "p1", productName: "Guantes de nitrilo · M", sku: "INS-2048", type: "entrada", quantity: 50, actorName: "María López", note: "Compra semanal", createdAt: Date.now() - 1000 * 60 * 32 },
-  { id: "m2", productId: "p2", productName: "Aceite sintético 5W-30", sku: "LUB-1023", type: "salida", quantity: 4, actorName: "Carlos Ruiz", note: "Orden de trabajo #1042", createdAt: Date.now() - 1000 * 60 * 105 },
-  { id: "m3", productId: "p4", productName: "Filtro de aire universal", sku: "REP-0088", type: "salida", quantity: 2, actorName: "María López", note: "Consumo interno", createdAt: Date.now() - 1000 * 60 * 260 },
-  { id: "m4", productId: "p6", productName: "Mascarilla quirúrgica x50", sku: "INS-2091", type: "entrada", quantity: 24, actorName: "Carlos Ruiz", note: "Reposición de stock", createdAt: Date.now() - 1000 * 60 * 60 * 6 },
+  { id: "m1", productId: "p1", productName: "Arroz largo fino · 1 kg", sku: "ALI-1001", type: "entrada", quantity: 50, actorName: "María López", note: "Compra semanal", createdAt: Date.now() - 1000 * 60 * 32 },
+  { id: "m2", productId: "p2", productName: "Aceite de girasol · 1 L", sku: "ALI-1023", type: "salida", quantity: 4, actorName: "Carlos Ruiz", note: "Venta mostrador", createdAt: Date.now() - 1000 * 60 * 105 },
+  { id: "m3", productId: "p4", productName: "Yerba mate · 500 g", sku: "ALI-0088", type: "salida", quantity: 2, actorName: "María López", note: "Venta mostrador", createdAt: Date.now() - 1000 * 60 * 260 },
+  { id: "m4", productId: "p6", productName: "Leche entera · 1 L", sku: "ALI-2091", type: "entrada", quantity: 24, actorName: "Carlos Ruiz", note: "Reposición de stock", createdAt: Date.now() - 1000 * 60 * 60 * 6 },
 ];
 const navItems: { id: Section; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Resumen", icon: LayoutDashboard },
@@ -119,16 +119,16 @@ const navItems: { id: Section; label: string; icon: LucideIcon }[] = [
   { id: "alerts", label: "Alertas", icon: Bell },
 ];
 const categoryColors: Record<string, string> = {
-  Insumos: "blue",
-  Lubricantes: "orange",
-  Repuestos: "violet",
-  Químicos: "green",
+  Alimentos: "blue",
+  Bebidas: "orange",
+  Limpieza: "violet",
+  Higiene: "green",
 };
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("es-AR", {
     style: "currency",
-    currency: "USD",
+    currency: "ARS",
     maximumFractionDigits: 2,
   }).format(value);
 }
@@ -231,7 +231,7 @@ function AuthScreen({
           {mode === "register" && (
             <>
               <label>Tu nombre<input required value={name} onChange={(event) => setName(event.target.value)} placeholder="María López" /></label>
-              <label>Nombre de la empresa<input required value={company} onChange={(event) => setCompany(event.target.value)} placeholder="Clínica del Sur" /></label>
+              <label>Nombre del comercio<input required value={company} onChange={(event) => setCompany(event.target.value)} placeholder="Almacén Central" /></label>
             </>
           )}
           <label>Correo electrónico<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@empresa.com" /></label>
@@ -268,7 +268,7 @@ function ProductModal({
   const initialProduct = modal?.kind === "product" ? modal.product : undefined;
   const [name, setName] = useState(initialProduct?.name ?? "");
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
-  const [category, setCategory] = useState(initialProduct?.category ?? "Insumos");
+  const [category, setCategory] = useState(initialProduct?.category ?? "Alimentos");
   const [supplier, setSupplier] = useState(initialProduct?.supplier ?? "");
   const [stock, setStock] = useState(String(initialProduct?.stock ?? 0));
   const [minStock, setMinStock] = useState(String(initialProduct?.minStock ?? 5));
@@ -356,19 +356,19 @@ function ProductModal({
               <button type="button" className={direction === "merma" ? "direction-option selected waste" : "direction-option"} onClick={() => setDirection("merma")}><AlertTriangle size={16} /> Merma</button>
             </div>
             <label>Cantidad<input type="number" min="1" step="1" required value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
-            <label>Nota <span className="optional">(opcional)</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ej. Orden de trabajo #1042" /></label>
+            <label>Nota <span className="optional">(opcional)</span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ej. Venta mostrador" /></label>
             {error && <p className="form-error" role="alert">{error}</p>}
             <div className="modal-actions"><button type="button" className="button button-quiet" onClick={onClose}>Cancelar</button><button disabled={busy} className="button button-primary">{busy ? "Guardando..." : "Confirmar movimiento"}</button></div>
           </form>
         ) : (
           <form onSubmit={submitProduct} className="modal-form">
             <div className="form-grid">
-              <label className="field-wide">Nombre del producto<input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Ej. Guantes de nitrilo · M" /></label>
-              <label>SKU / Código<input required value={sku} onChange={(event) => setSku(event.target.value)} placeholder="INS-2048" /></label>
-              <label>Categoría<select value={category} onChange={(event) => setCategory(event.target.value)}><option>Insumos</option><option>Repuestos</option><option>Lubricantes</option><option>Químicos</option><option>Otros</option></select></label>
+              <label className="field-wide">Nombre del producto<input required value={name} onChange={(event) => setName(event.target.value)} placeholder="Ej. Arroz largo fino · 1 kg" /></label>
+              <label>SKU / Código<input required value={sku} onChange={(event) => setSku(event.target.value)} placeholder="ALI-1001" /></label>
+              <label>Categoría<select value={category} onChange={(event) => setCategory(event.target.value)}><option>Alimentos</option><option>Bebidas</option><option>Limpieza</option><option>Higiene</option><option>Otros</option></select></label>
               <label>Stock actual<input type="number" min="0" step="1" required value={stock} onChange={(event) => setStock(event.target.value)} /></label>
               <label>Stock mínimo<input type="number" min="0" step="1" required value={minStock} onChange={(event) => setMinStock(event.target.value)} /></label>
-              <label>Precio unitario (USD)<input type="number" min="0" step="0.01" required value={price} onChange={(event) => setPrice(event.target.value)} /></label>
+              <label>Precio unitario (ARS)<input type="number" min="0" step="0.01" required value={price} onChange={(event) => setPrice(event.target.value)} /></label>
               <label>Proveedor<input value={supplier} onChange={(event) => setSupplier(event.target.value)} placeholder="Nombre del proveedor" /></label>
             </div>
             {error && <p className="form-error" role="alert">{error}</p>}
@@ -698,7 +698,7 @@ export default function Home() {
         </div>
         <div className="workspace-switcher">
           <div className="workspace-avatar"><Building2 size={17} /></div>
-          <div className="workspace-copy"><strong>{profile?.organizationName ?? "Clínica del Sur"}</strong><span>Plan {demoMode ? "Starter · Demo" : "Starter"}</span></div>
+          <div className="workspace-copy"><strong>{profile?.organizationName ?? "Almacén Central"}</strong><span>Plan {demoMode ? "Starter · Demo" : "Starter"}</span></div>
           <ChevronDown size={15} className="workspace-chevron" />
         </div>
         <p className="nav-section-label">GESTIÓN</p>
